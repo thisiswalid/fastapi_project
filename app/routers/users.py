@@ -21,7 +21,7 @@ async def register(request: UserRegistration,db:AsyncSession=Depends(get_db)):
     )
     db.add(new_user)
     try:
-        db.commit()
+        await db.commit()
         await db.refresh(new_user)
     except:
         await db.rollback()

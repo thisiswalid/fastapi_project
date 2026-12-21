@@ -18,7 +18,7 @@ def encode_access_token(user_id:int, email:str):
 
 
 def decode_access_token(token:str):
-    payload = jwt.decode(token, secret_key, algorithm=algorithm)
+    payload = jwt.decode(token, secret_key, algorithms=[algorithm])
     return payload
 
 
@@ -27,7 +27,7 @@ def decode_access_token(token:str):
 
 
 def hash_password(password:str):
-    salt = bcrypt.gensalt(password)
+    salt = bcrypt.gensalt()
     return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
 
 
