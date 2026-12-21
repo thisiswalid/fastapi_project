@@ -5,6 +5,8 @@ from app.config.database import get_db
 from app.model.model import UserDB
 from app.config.config import hash_password, verify_password, encode_access_token
 from sqlalchemy import select
+from  app.depends.auth_depends import require_user_id
+from typing import Annotated
 
 router = APIRouter()
 
@@ -45,4 +47,23 @@ async def login(request:UserLogin,db:AsyncSession=Depends(get_db) ):
         return LoginResponse(
             access_token= encode_access_token(user.id,user.email)
         )
-    raise HTTPException(status_code=400, detail="Incorrect email or password")
+    raise HTTPException(status_code=401, detail="Incorrect email or password")
+
+
+# Protected Route -- After Login
+
+@router.get("/profile", response_model=UserProfileResponse)
+async def profile(user_id: Annotated[int, Depends(require_user_id)], db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select((UserDB)).where(UserDB.id == user_id))
+    user = result.scalar_one_or_none()
+    if user is not None:
+        return UserProfileResponse(
+            id = user.id,
+            first_name = user.first_name,
+            last_name = user.last_name,
+            email = user.email,
+            phone = user.phone,
+            created_at = user.created_at,
+            updated_at = user.updated_at
+        )
+    raise HTTPException(status_code=401, detail="User not found")
